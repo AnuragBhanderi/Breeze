@@ -73,4 +73,5 @@ private struct LocationRow: View {
 
 #Preview {
     SearchView(service: MockWeatherService())
+        .environment(FavoritesStore(defaults: UserDefaults(suiteName: "preview")!))
 }

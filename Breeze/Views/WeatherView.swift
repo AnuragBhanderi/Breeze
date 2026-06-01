@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct WeatherView: View {
+    @Environment(FavoritesStore.self) private var favorites
     @State private var viewModel: WeatherViewModel
 
     init(location: GeoLocation, service: WeatherServicing) {
@@ -11,6 +12,17 @@ struct WeatherView: View {
         content
             .navigationTitle(viewModel.location.name)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    let isFavorite = favorites.isFavorite(viewModel.location)
+                    Button {
+                        favorites.toggle(viewModel.location)
+                    } label: {
+                        Image(systemName: isFavorite ? "star.fill" : "star")
+                    }
+                    .accessibilityLabel(isFavorite ? "Remove from My Cities" : "Add to My Cities")
+                }
+            }
             .task { await viewModel.load() }
     }
 
@@ -44,10 +56,12 @@ struct WeatherView: View {
     NavigationStack {
         WeatherView(location: .sample, service: MockWeatherService())
     }
+    .environment(FavoritesStore(defaults: UserDefaults(suiteName: "preview")!))
 }
 
 #Preview("Failure") {
     NavigationStack {
         WeatherView(location: .sample, service: MockWeatherService(failForecast: true))
     }
+    .environment(FavoritesStore(defaults: UserDefaults(suiteName: "preview")!))
 }
